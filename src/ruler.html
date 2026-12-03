@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'" />
+  <title>Screen Ruler</title>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: transparent; user-select: none; }
+    canvas { display: block; width: 100vw; height: 100vh; outline: none; }
+  </style>
+</head>
+<body>
+  <canvas id="c" tabindex="0"></canvas>
+  <script src="units.js"></script>
+  <script src="ruler.js"></script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'" />
+  <title>Cài đặt – Screen Ruler</title>
+  <style>
+    :root { color-scheme: light dark; --accent: #1e88e5; --line: rgba(127,127,127,.25); }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    main { padding: 16px 20px 28px; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    .sub { opacity: .7; margin: 0 0 12px; }
+    section { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; opacity: .75; margin: 0 0 10px; }
+    .row { display: flex; align-items: center; gap: 8px; margin: 7px 0; flex-wrap: wrap; }
+    .row > label:first-child { width: 150px; flex: none; }
+    input[type=number] { width: 90px; }
+    input, select, button { font: inherit; }
+    button { padding: 4px 12px; border-radius: 6px; border: 1px solid var(--line); background: rgba(127,127,127,.12); cursor: pointer; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+    .checks label { display: flex; gap: 6px; align-items: center; }
+    .hint { opacity: .7; font-size: 12px; margin: 4px 0; }
+    #card { height: 54mm; max-height: 200px; border: 2px dashed var(--accent); border-radius: 10px; display: flex;
+            align-items: center; justify-content: center; color: var(--accent); font-weight: 600; margin: 10px 0;
+            background: repeating-linear-gradient(45deg, rgba(30,136,229,.06) 0 8px, transparent 8px 16px); }
+    #cardWrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    td { padding: 3px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    td:first-child { white-space: nowrap; width: 1%; }
+    kbd { font: 11px ui-monospace, Menlo, Consolas, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; background: rgba(127,127,127,.12); }
+    .ok { color: #2e7d32; } .warn { color: #e65100; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Screen Ruler</h1>
+  <p class="sub">Thước kẻ trên màn hình để đo và dóng thẳng hàng. Nhấp chuột phải lên thước để mở menu nhanh.</p>
+
+  <section>
+    <h2>Kích thước</h2>
+    <div class="row">
+      <label for="lenVal">Độ dài chính xác</label>
+      <input type="number" id="lenVal" min="0" step="any" />
+      <select id="lenUnit"></select>
+      <button class="primary" id="lenApply">Áp dụng</button>
+    </div>
+    <div class="row">
+      <label for="thickness">Độ dày thước (px)</label>
+      <input type="number" id="thickness" min="16" max="300" />
+    </div>
+    <div class="row">
+      <label for="guideThickness">Độ dày dải đọc (px)</label>
+      <input type="number" id="guideThickness" min="4" max="300" />
+    </div>
+  </section>
+
+  <section>
+    <h2>Hiển thị</h2>
+    <div class="row">
+      <label for="mode">Chế độ</label>
+      <select id="mode"><option value="ruler">Thước kẻ</option><option value="guide">Dải hướng dẫn đọc</option></select>
+    </div>
+    <div class="row">
+      <label for="orientation">Hướng</label>
+      <select id="orientation"><option value="horizontal">Ngang</option><option value="vertical">Dọc</option></select>
+    </div>
+    <div class="row">
+      <label for="unit">Đơn vị</label>
+      <select id="unit"></select>
+    </div>
+    <div class="row">
+      <label for="edge">Vạch chia ở</label>
+      <select id="edge">
+        <option value="top">Cạnh trên / phải</option>
+        <option value="bottom">Cạnh dưới / trái</option>
+        <option value="both">Cả hai cạnh</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="skin">Giao diện</label>
+      <select id="skin">
+        <option value="wood">Vân gỗ</option>
+        <option value="steel">Thép không gỉ</option>
+        <option value="plastic">Nhựa trong suốt</option>
+        <option value="yellow">Vàng công trường</option>
+        <option value="dark">Tối</option>
+        <option value="custom">Tuỳ chỉnh màu</option>
+      </select>
+    </div>
+    <div class="row" id="customRow">
+      <label>Màu tuỳ chỉnh</label>
+      nền <input type="color" id="customBg" />
+      vạch/chữ <input type="color" id="customFg" />
+    </div>
+    <div class="row">
+      <label for="opacity">Độ đục</label>
+      <input type="range" id="opacity" min="15" max="100" step="5" />
+      <span id="opacityVal"></span>
+    </div>
+    <div class="checks">
+      <label><input type="checkbox" data-key="reverse" /> Đánh số ngược</label>
+      <label><input type="checkbox" data-key="showLength" /> Hiện độ dài thước</label>
+      <label><input type="checkbox" data-key="showMid" /> Đường trung điểm</label>
+      <label><input type="checkbox" data-key="showThirds" /> Đường chia ba</label>
+      <label><input type="checkbox" data-key="showGolden" /> Đường tỉ lệ vàng</label>
+      <label><input type="checkbox" data-key="trackMouse" /> Theo dõi vị trí chuột</label>
+      <label><input type="checkbox" data-key="physicalPx" /> Đếm pixel vật lý</label>
+      <label><input type="checkbox" data-key="alwaysOnTop" /> Luôn nằm trên cùng</label>
+      <label><input type="checkbox" data-key="locked" /> Khoá vị trí</label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Hiệu chỉnh cm / inch cho màn hình này</h2>
+    <p class="hint" id="dispInfo"></p>
+    <div class="row">
+      <label for="ppi">Pixel mỗi inch (PPI)</label>
+      <input type="number" id="ppi" min="30" max="600" step="0.1" />
+      <button id="ppiMinus">−</button><button id="ppiPlus">+</button>
+      <button id="ppiReset">Mặc định</button>
+    </div>
+    <div class="row">
+      <label for="diag">Hoặc nhập đường chéo</label>
+      <input type="number" id="diag" min="5" max="120" step="0.1" placeholder="vd 13.6" /> inch
+      <button id="diagApply">Tính PPI</button>
+    </div>
+    <p class="hint">Cách nhanh nhất: đặt một thẻ ngân hàng/CCCD (rộng 85,6 mm) lên màn hình rồi bấm −/+ cho tới khi khung bên dưới khớp đúng chiều rộng thẻ. Hãy để cửa sổ này trên cùng màn hình với thước.</p>
+    <div id="cardWrap"><div id="card">85,6 mm – chiều rộng thẻ</div></div>
+  </section>
+
+  <section>
+    <h2>Phím tắt (khi thước đang được chọn)</h2>
+    <table>
+      <tr><td>Kéo thả</td><td>Di chuyển thước. Kéo phần mép cuối để đổi độ dài.</td></tr>
+      <tr><td>Nhấp chuột</td><td>Đặt/xoá vạch đo (đỏ). Hai vạch trở lên sẽ hiện khoảng cách giữa chúng.</td></tr>
+      <tr><td>Chuột phải</td><td>Menu đầy đủ</td></tr>
+      <tr><td><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></td><td>Dịch thước 1 px (giữ <kbd>Shift</kbd>: 10 px)</td></tr>
+      <tr><td><kbd>Ctrl/⌘</kbd> + mũi tên</td><td>Dài / ngắn thước 1 px (<kbd>Shift</kbd>: 10 px)</td></tr>
+      <tr><td><kbd>Alt/⌥</kbd> + mũi tên</td><td>Dày / mỏng thước</td></tr>
+      <tr><td><kbd>PgUp</kbd> <kbd>PgDn</kbd></td><td>Nhảy theo đúng độ dày (tiện cho dải đọc từng dòng)</td></tr>
+      <tr><td><kbd>V</kbd> / <kbd>Space</kbd></td><td>Xoay ngang ↔ dọc</td></tr>
+      <tr><td><kbd>G</kbd></td><td>Đổi thước kẻ ↔ dải hướng dẫn đọc</td></tr>
+      <tr><td><kbd>U</kbd></td><td>Đổi đơn vị (px, cm, mm, in, pt, pc, %)</td></tr>
+      <tr><td><kbd>X</kbd></td><td>Bật/tắt đếm pixel vật lý</td></tr>
+      <tr><td><kbd>E</kbd></td><td>Vạch chia ở cạnh trên / dưới / cả hai</td></tr>
+      <tr><td><kbd>R</kbd></td><td>Đánh số ngược</td></tr>
+      <tr><td><kbd>L</kbd></td><td>Hiện/ẩn độ dài thước</td></tr>
+      <tr><td><kbd>2</kbd> <kbd>3</kbd> <kbd>P</kbd></td><td>Đường trung điểm / chia ba / tỉ lệ vàng</td></tr>
+      <tr><td><kbd>M</kbd></td><td>Theo dõi vị trí chuột</td></tr>
+      <tr><td><kbd>C</kbd></td><td>Xoá tất cả vạch đo</td></tr>
+      <tr><td><kbd>S</kbd></td><td>Đổi giao diện</td></tr>
+      <tr><td><kbd>+</kbd> <kbd>−</kbd></td><td>Tăng / giảm độ đục</td></tr>
+      <tr><td><kbd>T</kbd> / <kbd>K</kbd></td><td>Luôn trên cùng / Khoá vị trí</td></tr>
+      <tr><td><kbd>H</kbd> / <kbd>F1</kbd> / <kbd>Ctrl/⌘ ,</kbd></td><td>Mở cửa sổ này</td></tr>
+      <tr><td><kbd>Ctrl/⌘ Alt R</kbd></td><td>Ẩn / hiện thước (dùng được ở mọi nơi)</td></tr>
+      <tr><td><kbd>Ctrl/⌘ Alt T</kbd></td><td>Xuyên chuột: nhấp xuyên qua thước (dùng được ở mọi nơi)</td></tr>
+      <tr><td><kbd>Ctrl/⌘ Q</kbd></td><td>Thoát</td></tr>
+    </table>
+  </section>
+</main>
+<script src="units.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>
