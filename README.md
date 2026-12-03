@@ -3,6 +3,20 @@
 Thước kẻ nằm trên màn hình để đo và dóng thẳng hàng. Một mã nguồn chạy được trên cả **macOS** và **Windows** (làm bằng Electron).
 Lấy ý tưởng từ [ARulerForWindows](https://github.com/roblatour/ARulerForWindows).
 
+## ⬇️ Tải về
+
+| Hệ điều hành | Tải về | Ghi chú |
+|---|---|---|
+| **macOS** (Intel và Apple Silicon) | [**ScreenRuler-mac.dmg**](https://github.com/thangvd2312/screen-ruler/releases/latest/download/ScreenRuler-mac.dmg) | Mở file, kéo vào Applications |
+| **Windows** (bộ cài) | [**ScreenRuler-Setup-win.exe**](https://github.com/thangvd2312/screen-ruler/releases/latest/download/ScreenRuler-Setup-win.exe) | Cài như phần mềm bình thường |
+| **Windows** (không cần cài) | [**ScreenRuler-portable-win.exe**](https://github.com/thangvd2312/screen-ruler/releases/latest/download/ScreenRuler-portable-win.exe) | Bấm đúp là chạy |
+
+Các link trên luôn tải **phiên bản mới nhất**. Xem tất cả phiên bản tại trang [Releases](https://github.com/thangvd2312/screen-ruler/releases).
+
+> **Mở lần đầu:**
+> - **macOS:** chuột phải vào ứng dụng → **Open** → **Open** (ứng dụng chưa được ký Apple Developer ID).
+> - **Windows:** nếu SmartScreen cảnh báo, bấm **More info** → **Run anyway**.
+
 ## Tính năng
 
 - Chế độ **thước kẻ** hoặc **dải hướng dẫn đọc** (dải giúp dõi theo từng dòng chữ). Bấm `G` để đổi.
@@ -31,15 +45,21 @@ npm start
 ## Đóng gói bộ cài
 
 ```bash
-npm run dist:mac   # dist/Screen Ruler-1.0.0-universal.dmg (Intel + Apple Silicon)
-npm run dist:win   # dist/Screen Ruler Setup 1.0.0.exe + bản portable .exe
+npm run dist:mac   # dist/ScreenRuler-mac.dmg + .zip (Intel + Apple Silicon)
+npm run dist:win   # dist/ScreenRuler-Setup-win.exe + ScreenRuler-portable-win.exe
 ```
 
-Có thể build bản Windows ngay trên máy Mac. Workflow GitHub Actions (`.github/workflows/build.yml`) sẽ build cả hai khi bạn push tag `v*`.
+Có thể build bản Windows ngay trên máy Mac.
 
-> **Lưu ý macOS:** ứng dụng chưa được ký bằng Apple Developer ID. Lần đầu mở, hãy **chuột phải → Open**.
-> Hoặc chạy: `xattr -dr com.apple.quarantine "/Applications/Screen Ruler.app"`.
-> **Windows:** SmartScreen có thể cảnh báo. Bấm *More info → Run anyway*.
+**Ra phiên bản mới:** sửa `version` trong `package.json`, commit, rồi đẩy tag:
+
+```bash
+git tag v1.0.1 && git push origin main v1.0.1
+```
+
+GitHub Actions sẽ tự build bản macOS và Windows rồi đính kèm vào Release của tag đó. Các link tải ở đầu trang sẽ tự trỏ sang bản mới.
+
+> Nếu macOS báo ứng dụng bị hỏng hoặc không mở được, chạy: `xattr -dr com.apple.quarantine "/Applications/Screen Ruler.app"`.
 
 ## Về đo cm/inch
 

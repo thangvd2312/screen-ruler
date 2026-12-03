@@ -46,7 +46,8 @@
             "universal"
           ]
         }
-      ]
+      ],
+      "artifactName": "ScreenRuler-mac.${ext}"
     },
     "win": {
       "icon": "build/icon.png",
@@ -69,11 +70,13 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "perMachine": false
+      "perMachine": false,
+      "artifactName": "ScreenRuler-Setup-win.${ext}"
     },
     "portable": {
-      "artifactName": "${productName}-${version}-portable.exe"
-    }
+      "artifactName": "ScreenRuler-portable-win.${ext}"
+    },
+    "publish": null
   },
   "devDependencies": {
     "electron": "^45.6.0",
